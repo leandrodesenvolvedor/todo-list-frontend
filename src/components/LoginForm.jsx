@@ -1,20 +1,22 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Button } from './Button'
 import { Card } from './Card'
 import { Input } from './Input'
-import { usuarioService } from '../services/usuarioService'
+import { useAuth } from '../context/AuthContext'
+
 function LoginForm() {
+    const navigate = useNavigate()
+    const { login } = useAuth()
     const [email, setEmail] = useState('')
     const [senha, setSenha] = useState('')
     const [erro, setErro] = useState('')
-    const [mensagem, setMensagem] = useState('')
     const [enviando, setEnviando] = useState(false)
     async function aoSubmeter(event) {
 
         event.preventDefault()
         setErro('')
-        setMensagem('')
+
         if (!email) {
             setErro('Informe seu e-mail.')
             return
@@ -25,12 +27,13 @@ function LoginForm() {
         }
         setEnviando(true)
         try {
-            const usuario = await usuarioService.verificarCredenciais(email, senha)
+            const usuario = await login(email, senha)
             if (!usuario) {
                 setErro('E-mail ou senha incorretos.')
                 return
             }
-            setMensagem(`Bem-vindo, ${usuario.nome}!`)
+            navigate('/dashboard')
+
         } catch (e) {
             setErro(e.message)
         } finally {
@@ -65,11 +68,7 @@ function LoginForm() {
                         {erro}
                     </p>
                 )}
-                {mensagem && (
-                    <p role="status" className="text-on-surface text-sm font-semibold">
-                        {mensagem}
-                    </p>
-                )}
+
                 <Button type="submit" variant="primary" disabled={enviando}>
                     {enviando ? 'Entrando...' : 'Entrar'}
 
